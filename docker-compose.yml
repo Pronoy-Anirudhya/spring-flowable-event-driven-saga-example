@@ -1,19 +1,123 @@
-version: '3'
-services:
-  zookeeper:
-    image: wurstmeister/zookeeper
-    container_name: zookeeper
-    ports:
-      - "2181:2181"
+version: '3.8'
 
-  kafka:
-    image: wurstmeister/kafka
-    container_name: kafka
-    ports:
-      - "9092:9092"
+services:
+  # PostgreSQL for Saga Orchestrator
+  saga-orchestrator-db:
+    image: postgres:17
+    container_name: saga-orchestrator-db
     environment:
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
-      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      POSTGRES_DB: saga_orchestrator_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - saga_orchestrator_data:/var/lib/postgresql/data
+    networks:
+      - saga-network
+
+  # PostgreSQL for Order Service
+  order-db:
+    image: postgres:17
+    container_name: order-db
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - order_data:/var/lib/postgresql/data
+    networks:
+      - saga-network
+
+  # PostgreSQL for Inventory Service
+  inventory-db:
+    image: postgres:17
+    container_name: inventory-db
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - inventory_data:/var/lib/postgresql/data
+    networks:
+      - saga-network
+
+  # PostgreSQL for Payment Service
+  payment-db:
+    image: postgres:17
+    container_name: payment-db
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - payment_data:/var/lib/postgresql/data
+    networks:
+      - saga-network
+
+  # PostgreSQL for Shipping Service
+  shipping-db:
+    image: postgres:17
+    container_name: shipping-db
+    environment:
+      POSTGRES_DB: shipping_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5436:5432"
+    volumes:
+      - shipping_data:/var/lib/postgresql/data
+    networks:
+      - saga-network
+
+  # RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"   # AMQP port
+      - "15672:15672" # Management UI port
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - saga-network
+
+  # Flowable Admin UI (Optional - for visual monitoring)
+  flowable-admin:
+    image: flowable/flowable-admin:7.0.1
+    container_name: flowable-admin
+    environment:
+      - SERVER_PORT=9988
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://saga-orchestrator-db:5432/saga_orchestrator_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver
+      - FLOWABLE_ADMIN_APP_SECURITY_ENCRYPTION_CREDENTIALSSECRETSPEC=9FGl73ngxcOoJvmL
+      - FLOWABLE_ADMIN_APP_SECURITY_ENCRYPTION_CREDENTIALSSALT=qMHP9MUMg7Xgv4mH
+    ports:
+      - "9988:9988"
     depends_on:
-      - zookeeper
+      - saga-orchestrator-db
+    networks:
+      - saga-network
+
+volumes:
+  saga_orchestrator_data:
+  order_data:
+  inventory_data:
+  payment_data:
+  shipping_data:
+  rabbitmq_data:
+
+networks:
+  saga-network:
+    driver: bridge
