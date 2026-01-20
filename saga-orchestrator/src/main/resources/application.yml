@@ -19,12 +19,24 @@ spring:
     username: guest
     password: guest
 
+#flowable:
+#  async-executor-activate: true
+#  database-schema-update: true
+#  rest:
+#    app:
+#      authentication-mode: verify-privilege
+
 flowable:
-  async-executor-activate: true
-  database-schema-update: true
-  rest:
-    app:
-      authentication-mode: verify-privilege
+  async-executor:
+    enabled: true
+    core-pool-size: 10
+    max-pool-size: 20
+    queue-size: 100
+    keep-alive-time: 5000
+    default-async-job-acquire-wait-time: 10000
+    max-timer-jobs-per-acquisition: 10
+    max-async-jobs-per-acquisition: 10
+    reset-expired-jobs: true
 
 server:
   port: 8080

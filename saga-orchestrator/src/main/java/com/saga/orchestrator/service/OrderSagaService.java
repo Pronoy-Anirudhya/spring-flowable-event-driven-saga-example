@@ -7,10 +7,8 @@ import static com.saga.orchestrator.util.constant.AppConstant.VAR_CUSTOMER_ID;
 import static com.saga.orchestrator.util.constant.AppConstant.VAR_SHIPPING_ADDRESS;
 import static com.saga.orchestrator.util.constant.AppConstant.VAR_TOTAL_AMOUNT;
 
-import com.saga.orchestrator.common.events.CreateOrderCommand;
 import com.saga.orchestrator.dto.CreateOrderRequest;
 import com.saga.orchestrator.dto.OrderResponse;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;

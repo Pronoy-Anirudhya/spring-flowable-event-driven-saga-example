@@ -13,13 +13,14 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class SagaEventListener {
+public class CreateOrderSagaEventListener {
 
   private final RuntimeService runtimeService;
 
@@ -48,11 +49,13 @@ public class SagaEventListener {
     if (event.isSuccess()) {
       setMessageEventToResumeOrchestration(event.getCorrelationId(),
           AppConstant.EVENT_INVENTORY_RESERVED_SUCCESS,
-          event.getReservationId(), AppConstant.VAR_RESERVATION_ID);
+          event.getReservationId(),
+          AppConstant.VAR_RESERVATION_ID);
     } else {
       setMessageEventToResumeOrchestration(event.getCorrelationId(),
           AppConstant.EVENT_INVENTORY_RESERVED_FAILURE,
-          event.getMessage(), AppConstant.VAR_FAILURE_REASON);
+          event.getMessage(),
+          AppConstant.VAR_FAILURE_REASON);
     }
   }
 
@@ -126,7 +129,8 @@ public class SagaEventListener {
             );
 
             messageDelivered.set(true);
-            log.info("Saga Orchestration processed successfully for the current event. CorrelationId: {}, EventName: {}",
+            log.info(
+                "Saga Orchestration processed successfully for the current event. CorrelationId: {}, EventName: {}",
                 correlationId, messageEventName);
           } catch (Exception e) {
             log.error(
@@ -200,7 +204,8 @@ public class SagaEventListener {
           .collect(Collectors.toList());
 
       if (!executions.isEmpty()) {
-        log.debug("Found waiting executions using manual filter query. CorrelationId: {}, EventName: {}, NumberOfExecutions: {}",
+        log.debug(
+            "Found waiting executions using manual filter query. CorrelationId: {}, EventName: {}, NumberOfExecutions: {}",
             correlationId, eventName, executions.size());
         return executions;
       }
