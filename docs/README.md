@@ -2,6 +2,29 @@
 
 A comprehensive multi-module event-driven microservices application that implements the Saga pattern using Flowable BPMN, Spring Boot, RabbitMQ, and PostgreSQL.
 
+## 🌟 New Features
+
+### 🖥️ Flowable Web Interface
+Access a fully-featured web dashboard at **http://localhost:8080/ui** with:
+- Real-time metrics and process monitoring
+- Interactive task management with form support
+- Process instance timeline views
+- Analytics and bottleneck detection
+- System administration capabilities
+
+### 🚀 BPM Gateway REST API
+Programmatic access to all Flowable functionality through clean REST endpoints at **http://localhost:8080/api/portal/** including:
+- Task management and completion
+- Process control and monitoring
+- Metrics and analytics
+- Advanced search capabilities
+- Job administration
+
+### 🛡️ Enhanced Security
+- User context filtering for data isolation
+- Clean DTO pattern for API responses
+- Role-based access to workflow resources
+
 ## 🏗️ Architecture Overview
 
 This project demonstrates a real-world order processing saga with the following workflow:
@@ -27,6 +50,9 @@ If any step fails, the system automatically compensates (rolls back) all previou
 - **PostgreSQL 17** (separate database per service)
 - **RabbitMQ** (event-driven messaging)
 - **Lombok** (boilerplate reduction)
+- **Thymeleaf** (web interface templating)
+- **Bootstrap 5** (responsive UI framework)
+- **Chart.js** (data visualization)
 
 ## 📋 Prerequisites
 
@@ -189,10 +215,110 @@ The Order Saga process (`order-saga-process.bpmn20.xml`) implements the followin
 - Payment service has 15% random failure rate
 - Demonstrates compensation logic in action
 
-## 🔍 Monitoring
+### 6. BPM Gateway Layer
+- **RESTful API facade** over Flowable engine services
+- **User context security** - Users only see their assigned/candidate tasks
+- **Clean DTO pattern** - No exposure of internal Flowable entities
+- **Comprehensive endpoints** for tasks, processes, metrics, and administration
+- **Performance optimized** with count-based queries for metrics
+
+### 7. Flowable Web Interface
+- **Responsive Bootstrap 5 UI** with modern design
+- **Real-time metrics dashboard** showing key process indicators
+- **Interactive task management** with form support
+- **Process instance monitoring** with timeline views
+- **Analytics and bottleneck detection** with visual charts
+- **System administration** for job monitoring and recovery
+- **Cross-platform compatibility** (desktop, tablet, mobile)
+
+## 🔍 Monitoring and Management Interfaces
+
+### Flowable UI Web Interface
+Access the comprehensive Flowable Web Dashboard at: **http://localhost:8080/ui**
+
+**Available Pages:**
+- **Dashboard** (`/ui/dashboard`) - Real-time metrics and process overview
+- **Tasks** (`/ui/tasks`) - Manage user tasks with completion functionality
+- **Processes** (`/ui/processes`) - Monitor active and completed process instances
+- **Metrics** (`/ui/metrics`) - Detailed analytics and performance charts
+- **Admin** (`/ui/admin`) - System job management and administration
+
+**Features:**
+- Interactive Bootstrap-based UI
+- Real-time metrics visualization
+- Task management with form support
+- Process instance monitoring
+- Job administration capabilities
+- Responsive design for all devices
+
+### Flowable Backend REST APIs (BPM Gateway Layer)
+The saga-orchestrator exposes a comprehensive BPM Gateway API for programmatic access:
+
+#### Task Management APIs
+```bash
+# Get user tasks (paginated)
+curl http://localhost:8080/api/portal/tasks?page=0&size=10
+
+# Complete a task with variables
+curl -X POST http://localhost:8080/api/portal/tasks/TASK_ID/complete \
+  -H "Content-Type: application/json" \
+  -d '{"variable1": "value1", "variable2": "value2"}'
+
+# Get task form definition
+curl http://localhost:8080/api/portal/tasks/TASK_ID/form
+```
+
+#### Process Control APIs
+```bash
+# Get available process definitions
+curl http://localhost:8080/api/portal/process-definitions
+
+# Start a new process instance
+curl -X POST http://localhost:8080/api/portal/process-instances/start?processDefinitionKey=orderSagaProcess \
+  -H "Content-Type: application/json" \
+  -d '{"customerId": "CUST-001", "totalAmount": 1000.0}'
+
+# Get process instance history
+curl http://localhost:8080/api/portal/history/process-instances/PROCESS_INSTANCE_ID
+```
+
+#### Metrics and Analytics APIs
+```bash
+# Get summary metrics
+curl http://localhost:8080/api/portal/metrics/summary
+# Returns: {"activeInstances": 5, "completedToday": 12, "openTasks": 8}
+
+# Get bottleneck analysis
+curl http://localhost:8080/api/portal/metrics/bottlenecks
+# Returns top 5 slowest tasks with average durations
+```
+
+#### Admin and Job Management APIs
+```bash
+# Get system jobs (timer, async, dead letter)
+curl http://localhost:8080/api/portal/admin/jobs
+
+# Move dead letter job back to executable queue
+curl -X POST http://localhost:8080/api/portal/admin/jobs/JOB_ID/move-back
+```
+
+#### Advanced Search APIs
+```bash
+# Search process instances with filters
+curl -X POST http://localhost:8080/api/portal/search \
+  -H "Content-Type: application/json" \
+  -d '{
+    "businessKey": "ORDER-123",
+    "startDateFrom": "2026-01-01T00:00:00",
+    "startDateTo": "2026-01-20T23:59:59",
+    "variables": {"customerId": "CUST-001"},
+    "page": 0,
+    "size": 10
+  }'
+```
 
 ### Flowable REST API
-Access the Flowable REST API to monitor your saga orchestration at: **http://localhost:8080/flowable-rest**
+Access the native Flowable REST API to monitor your saga orchestration at: **http://localhost:8080/flowable-rest**
 
 **What you can monitor via REST API:**
 - **Process Instances**: Query all running and completed saga instances
@@ -317,51 +443,87 @@ If you encounter any issues, refer to the comprehensive troubleshooting guide:
 
 ## 📚 **Documentation**
 
-- **README.md** - This file
+### Core Documentation
+- **README.md** - This file (comprehensive project guide)
 - **PROJECT_SUMMARY.md** - High-level project overview
 - **ARCHITECTURE.md** - Detailed architecture documentation
+
+### Implementation Guides
 - **EVENT_DRIVEN_SAGA_REFactor.md** - Refactored event-driven saga implementation
+- **PRODUCTION_READY_FIX.md** - Production-ready refactored implementation
+- **FLOWABLE_REST_API_GUIDE.md** - Guide to Flowable REST API for monitoring
+- **FLOWABLE_ADMIN_UI_SETUP.md** - Setup guide for Flowable Admin UI
+- **FLOWABLE_MONITORING_GUIDE.md** - Comprehensive monitoring guide
+- **FLOWABLE_UI_SCREENS.md** - Screenshots and explanations of Flowable UI
+- **QUICK_START_MONITORING.md** - Quick start guide for monitoring
+
+### Fix Documentation
 - **EVENT_MESSAGE_NAME_FIX.md** - Fix for event message name mismatch
 - **SAGA_EVENT_HANDLING_FIX.md** - Fix for saga event handling issues
 - **INVENTORY_RABBITMQ_FIX.md** - Fix for inventory service RabbitMQ configuration
 - **BPMN_BOUNDARY_EVENT_FIX.md** - Fix for BPMN boundary event attachment
 - **BPMN_POSITIONING_FIX.md** - Fix for BPMN boundary event positioning
-- **TIMEOUT_HANDLING.md** - Timeout handling in saga orchestration
-- **ENHANCED_PROCESS_TRACKING.md** - Enhanced process execution tracking for debugging
-- **PROCESS_EXECUTION_DEBUGGING.md** - Process execution debugging guide
-- **TROUBLESHOOTING.md** - Common issues and solutions
-- **PRODUCTION_READY_FIX.md** - Production-ready refactored implementation
 - **EXECUTION_QUERY_FIX.md** - Fix for execution query issues
 - **MESSAGE_SUBSCRIPTION_FIX.md** - Fix for message subscription query issues
 - **DEEP_DIAGNOSTIC_FIX.md** - Deep diagnostic analysis for stuck processes
 - **TIMING_ISSUE_RETRY_FIX.md** - Fix for timing issues with inventory events
 - **BUSINESS_KEY_FIX.md** - Fix for process not found by business key
 - **SAGA_WORKFLOW_FIX.md** - Fix for workflow not progressing after inventory success
+- **BUILD_FIX_APPLIED.md** - Gradle build dependency fixes
+
+### Testing and Troubleshooting
 - **TEST_SAGA_FLOW.md** - Quick test guide to verify saga flow
-- **FLOWABLE_REST_API_GUIDE.md** - Guide to Flowable REST API for monitoring
-- **FLOWABLE_ADMIN_UI_SETUP.md** - Setup guide for Flowable Admin UI
-- **QUICK_START_MONITORING.md** - Quick start guide for monitoring
-- **FLOWABLE_MONITORING_GUIDE.md** - Comprehensive monitoring guide
-- **FLOWABLE_UI_SCREENS.md** - Screenshots and explanations of Flowable UI
+- **TROUBLESHOOTING.md** - Common issues and solutions
+- **PROCESS_EXECUTION_DEBUGGING.md** - Process execution debugging guide
+- **ENHANCED_PROCESS_TRACKING.md** - Enhanced process execution tracking for debugging
+
+### Feature Documentation
+- **TIMEOUT_HANDLING.md** - Timeout handling in saga orchestration
+- **BPMN_FIX_SUMMARY.md** - Summary of BPMN-related fixes
+- **SAGA_FIXES_SUMMARY.md** - Summary of saga implementation fixes
 
 ## 📁 Project Structure
 
 ```
 flowable-saga-orchestrator/
-├── saga-orchestrator/          # Flowable BPMN orchestration
-│   ├── src/main/resources/processes/
-│   │   └── order-saga-process.bpmn20.xml
+├── saga-orchestrator/                          # Flowable BPMN orchestration
+│   ├── src/main/resources/
+│   │   ├── processes/
+│   │   │   └── order-saga-process.bpmn20.xml   # BPMN workflow definition
+│   │   ├── static/                             # Web interface assets
+│   │   │   ├── css/
+│   │   │   │   └── dashboard.css               # Custom styling
+│   │   │   └── js/                             # Client-side JavaScript
+│   │   │       ├── dashboard.js
+│   │   │       ├── tasks.js
+│   │   │       ├── processes.js
+│   │   │       ├── metrics.js
+│   │   │       └── admin.js
+│   │   └── templates/                          # Thymeleaf HTML templates
+│   │       ├── dashboard.html
+│   │       ├── tasks.html
+│   │       ├── processes.html
+│   │       ├── metrics.html
+│   │       └── admin.html
 │   └── src/main/java/com/saga/orchestrator/
-│       ├── controller/         # REST API endpoints
-│       ├── delegate/           # Flowable service tasks
-│       ├── listener/           # RabbitMQ event listeners
-│       └── service/            # Business logic
-├── order-service/              # Order management
-├── inventory-service/          # Inventory management
-├── payment-service/            # Payment processing
-├── shipping-service/           # Shipping management
-├── common-events/              # Shared event models
-├── docker-compose.yml          # Infrastructure setup
+│       ├── controller/                         # Main REST API endpoints
+│       ├── portal/                             # BPM Gateway layer
+│       │   ├── controller/                     # Portal API controllers
+│       │   ├── dto/                            # Data transfer objects
+│       │   ├── service/                        # Portal business logic
+│       │   ├── security/                       # Authentication and security
+│       │   ├── util/                           # Utility classes
+│       │   └── exception/                      # Exception handling
+│       ├── web/                                # Web interface controllers
+│       ├── delegate/                           # Flowable service tasks
+│       ├── listener/                           # RabbitMQ event listeners
+│       └── service/                            # Core business logic
+├── order-service/                              # Order management
+├── inventory-service/                          # Inventory management
+├── payment-service/                            # Payment processing
+├── shipping-service/                           # Shipping management
+├── common-events/                              # Shared event models
+├── docker-compose.yml                          # Infrastructure setup
 └── README.md
 ```
 
