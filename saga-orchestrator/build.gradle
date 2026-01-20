@@ -2,6 +2,7 @@ dependencies {
     implementation project(':common-events')
     
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-amqp'
     implementation 'org.flowable:flowable-spring-boot-starter:7.2.0'
